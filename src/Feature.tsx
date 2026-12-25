@@ -69,6 +69,8 @@ function Body({ room, config }: { room: YRoom; config: MeshConfig }) {
   const myPayload = makeScanPayload(room.roomId, room.peerId, name.trim() || "anon");
 
   const scanner = useQRScanner({
+    // A stamp only counts in the host's room: scanning one goes there first.
+    roomMarkers: ["STAMP"],
     onScan: (r) => {
       const parsed = parseScanPayload(r.text);
       if (!parsed) return;
@@ -171,6 +173,7 @@ function Body({ room, config }: { room: YRoom; config: MeshConfig }) {
             <PasteForm
               onSubmit={(text) => {
                 scanner.stop();
+                if (scanner.followRoom(text)) return;
                 // mimic the onScan handler
                 const r = { text, ts: Date.now() };
                 scanner as unknown as { _scanForTests?: (r: { text: string; ts: number }) => void };
